@@ -1,0 +1,6 @@
+@InvoiceQuestPdfRepositoryPattern_HostAddress = http://localhost:5169
+
+GET {{InvoiceQuestPdfRepositoryPattern_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
