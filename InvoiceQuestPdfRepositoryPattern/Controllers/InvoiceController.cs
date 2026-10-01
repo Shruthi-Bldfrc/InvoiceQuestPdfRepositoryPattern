@@ -32,16 +32,20 @@ namespace InvoiceQuestPdfRepositoryPattern.Controllers
 			return File(pdfBytes, "application/pdf", $"Invoice_{id}.pdf");
 		}
 		[HttpPost("create")]
-		public async Task<IActionResult> CreateInvoice(Invoice invoice)
+		public async Task<IActionResult> CreateInvoice(List<Invoice> invoices)
 		{
-			var pdfBytes = await _invoiceservice.CreateInvoiceAsync(invoice);
+			var pdfBytes = await _invoiceservice.CreateInvoiceAsync(invoices);
 			return File(pdfBytes, "application/pdf", "CreatedInvoice.pdf");
 		}
 		[HttpPut("update")]
-		public async Task<IActionResult> UpdateInvoice(int invoiceId, Invoice invoice)
+		public async Task<IActionResult> UpdateInvoice(int invoiceId, List<Invoice> invoices)
 		{
-			var pdf = await _invoiceservice.UpdateInvoice(invoiceId,invoice);
-			return File(pdf, "application/pdf", $"UpdatedInvoice_{invoice.Id}.pdf");
+			if (invoices == null || !invoices.Any())
+				return BadRequest("No invoice data provided.");
+
+			var pdf = await _invoiceservice.UpdateInvoice(invoiceId, invoices);
+
+			return File(pdf, "application/pdf", $"UpdatedInvoice_{invoiceId}.pdf");
 		}
 
 		[HttpDelete("delete/{id}")]

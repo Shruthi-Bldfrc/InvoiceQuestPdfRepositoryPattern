@@ -7,9 +7,9 @@ namespace InvoiceQuestPdfRepositoryPattern.ServiceLayer.ServiceDeclaration
 		 Task<byte[]> DownloadInvoice();
 		 Task<byte[]> DownloadInvoiceAsync(int invoiceId);
 
-		Task<byte[]> CreateInvoiceAsync(Invoice invoice);
+		Task<byte[]> CreateInvoiceAsync(List<Invoice> invoices);
 
-		Task<byte[]> UpdateInvoice(int invoiceId,Invoice invoice);
+		Task<byte[]> UpdateInvoice(int invoiceId,List<Invoice> invoices);
 		Task<byte[]> DeleteInvoice(int invoiceId);
 
 	}

@@ -40,21 +40,22 @@ namespace InvoiceQuestPdfRepositoryPattern.Models.pdf
 						// ================= HEADER =================
 						page.Header()
 							.Height(100)
-							.Background(Colors.Grey.Lighten1)
-							.Padding(10)
+							.Background(Colors.Grey.Lighten2)
+							.Padding(15)
 							.Row(row =>
 							{
 								row.RelativeItem().Column(col =>
 								{
 									col.Item().Text($"Invoice #{invoice.InvoiceNumber}")
-										.FontSize(18)
-										.Bold();
+										.FontSize(20)
+										.Bold()
+										.FontColor(Colors.Blue.Darken3);
 
 									col.Item().Text($"Issue date: {invoice.InvoiceDate:dd.MM.yyyy}");
 									col.Item().Text($"Due date: {invoice.DueDate:dd.MM.yyyy}");
 								});
 
-								row.ConstantItem(150)
+								row.ConstantItem(140)
 									.Height(60)
 									.AlignMiddle()
 									.AlignRight()
@@ -74,85 +75,146 @@ namespace InvoiceQuestPdfRepositoryPattern.Models.pdf
 							.Column(column =>
 							{
 								column.Item().PaddingVertical(10);
-
+						//========== From ============
 								column.Item().Row(row =>
 								{
-									row.RelativeItem().Column(col =>
+									row.RelativeItem().Background(Colors.White).Padding(12).Column(col =>
 									{
-										col.Item().Text("From").Bold();
-										col.Item().LineHorizontal(1);
-										col.Item().Text(invoice.FromName);
+										col.Item().Text("FROM")
+											.SemiBold()
+											.FontSize(11)
+											.FontColor(Colors.Blue.Darken2);
+
+										col.Item().LineHorizontal(1).LineColor(Colors.Grey.Lighten2);
+
+										col.Item().PaddingTop(5).Text(invoice.FromName).Bold();
 										col.Item().Text(invoice.FromAddress);
 										col.Item().Text(invoice.FromEmail);
 										col.Item().Text(invoice.FromPhone);
 									});
 
-									row.RelativeItem().Column(col =>
+									row.ConstantItem(30); //between gap both from and  billto
+							// === Bill To ===
+									row.RelativeItem().Background(Colors.White).Padding(12).Column(col =>
 									{
-										col.Item().Text("For").Bold();
-										col.Item().LineHorizontal(1);
-										col.Item().Text(invoice.ToName);
+										col.Item().Text("BILL TO")
+											.SemiBold()
+											.FontSize(11)
+											.FontColor(Colors.Blue.Darken2);
+
+										col.Item().LineHorizontal(1).LineColor(Colors.Grey.Lighten2);
+
+										col.Item().PaddingTop(5).Text(invoice.ToName).Bold();
 										col.Item().Text(invoice.ToAddress);
 										col.Item().Text(invoice.ToEmail);
 										col.Item().Text(invoice.ToPhone);
 									});
 								});
-
-								column.Item().PaddingVertical(15);
-
+								column.Item().PaddingVertical(20);
+								//=====Table====
 								column.Item().Table(table =>
 								{
 									table.ColumnsDefinition(columns =>
 									{
-										columns.ConstantColumn(30);
-										columns.RelativeColumn();
-										columns.ConstantColumn(80);
-										columns.ConstantColumn(60);
-										columns.ConstantColumn(80);
-									});
+										columns.ConstantColumn(30); //#
+										columns.RelativeColumn(); //product
+										columns.ConstantColumn(90); //unit price
+										columns.ConstantColumn(70);//quantity
+										columns.ConstantColumn(110); //total
 
+									});
+									//=========Table Header Style===========
+									IContainer HeaderCellStyle(IContainer container)
+									{
+										return container
+											.Background(Colors.Blue.Darken2)
+											.PaddingVertical(4) // reduced height
+											.PaddingHorizontal(6)
+											.AlignMiddle()
+											.DefaultTextStyle(x =>
+												x.FontColor(Colors.White)
+												 .FontSize(10)
+												 .SemiBold());
+									}
 									table.Header(header =>
 									{
-										header.Cell().Text("#").Bold();
-										header.Cell().Text("Product").Bold();
-										header.Cell().Text("Unit price").Bold();
-										header.Cell().Text("Quantity").Bold();
-										header.Cell().Text("Total").Bold();
+										header.Cell().Element(HeaderCellStyle).AlignCenter().Text("#");
+										header.Cell().Element(HeaderCellStyle).Text("Product");
+										header.Cell().Element(HeaderCellStyle).AlignRight().Text("Unit Price");
+										header.Cell().Element(HeaderCellStyle).AlignRight().Text("Quantity");
+										header.Cell().Element(HeaderCellStyle).AlignRight().Text("Total");
 									});
-
 									int index = 1;
+									int rowIndex = 0;
 
 									if (invoice.Items != null)
 									{
 										foreach (var item in invoice.Items)
 										{
-											table.Cell().Text(index++.ToString());
-											table.Cell().Text(item.ProductName);
-											table.Cell().Text($"{item.Price:0.00}$");
-											table.Cell().Text(item.Quantity.ToString());
-											table.Cell().Text($"{item.Price * item.Quantity:0.00}$");
+											rowIndex++;
+
+											var background = rowIndex % 2 == 0
+												? Colors.Blue.Lighten5
+												: Colors.White;
+
+											table.Cell().Background(background).Padding(5)
+												.Text(index++.ToString());
+
+											table.Cell().Background(background).Padding(5)
+												.Text(item.ProductName);
+
+											table.Cell().Background(background).Padding(5)
+												.AlignRight()
+												.Text($"{item.Price:0.00} $");
+
+											table.Cell().Background(background).Padding(5)
+												.AlignRight()
+												.Text(item.Quantity.ToString());
+
+											table.Cell().Background(background).Padding(5)
+												.AlignRight()
+												.Text($"{item.Price * item.Quantity:0.00} $");
 										}
 									}
 								});
+								column.Item().PaddingTop(15);
+								//==========grand total===========
+								column.Item()
+									.AlignRight()
+									.Width(220)
+									.Background(Colors.Blue.Lighten5)
+									.Padding(8)
+									.Border(1)
+									.BorderColor(Colors.Blue.Lighten3)
+									.Row(row =>
+									{
+										row.RelativeItem().Text("Grand Total")
+											.SemiBold()
+											.FontSize(11);
 
-								column.Item().PaddingTop(10);
-
+										row.ConstantItem(90).AlignRight().Text($"{invoice.TotalAmount:0.00} $")
+											.Bold()
+											.FontSize(12)
+											.FontColor(Colors.Blue.Darken3);
+									});
+								//========website link==========
+								column.Item().PaddingTop(5);
 								column.Item().AlignRight().Text(text =>
 								{
-									text.Span("Grand total: ").Bold();
-									text.Span($"{invoice.TotalAmount:0.00}$").Bold();
+									text.Span("Click ");
+									text.Hyperlink("Here", "https://buildforcelink.com/").Underline().FontColor(Colors.Blue.Darken2);
+									text.Span("To Get More About Company");
 								});
-
 								column.Item().PaddingVertical(15);
-
+								//========comments=============
 								if (!string.IsNullOrWhiteSpace(invoice.Comments))
 								{
 									column.Item()
-										.Background(Colors.Grey.Lighten2)
+										.Background(Colors.Grey.Lighten4)
 										.Padding(10)
 										.Column(col =>
 										{
-											col.Item().Text("Comments").Bold();
+											col.Item().Text("Comments").Bold().FontColor(Colors.Blue.Darken2);
 											col.Item().Text(invoice.Comments);
 										});
 								}

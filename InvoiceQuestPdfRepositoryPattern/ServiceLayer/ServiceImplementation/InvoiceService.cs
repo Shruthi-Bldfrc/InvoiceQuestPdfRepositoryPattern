@@ -20,14 +20,14 @@ namespace InvoiceQuestPdfRepositoryPattern.ServiceLayer.ServiceImplementation
 		{
 			return await _invoiceRepository.GenerateInvoicePdfAsync(invoiceId);
 		}
-		public async Task<byte[]> CreateInvoiceAsync(Invoice invoice)
+		public async Task<byte[]> CreateInvoiceAsync(List<Invoice> invoices)
 		{
-			return await _invoiceRepository.CreateInvoicePdfAsync(invoice);
+			return await _invoiceRepository.CreateInvoicePdfAsync(invoices);
 
 		}
-		public async Task<byte[]> UpdateInvoice(int invoiceId, Invoice invoice)
+		public async Task<byte[]> UpdateInvoice(int invoiceId, List<Invoice> invoices)
 		{
-			return await _invoiceRepository.UpdateInvoicePdfAsync(invoiceId,invoice);
+			return await _invoiceRepository.UpdateInvoicePdfAsync(invoiceId,invoices);
 		}
 
 		public async Task<byte[]> DeleteInvoice(int invoiceId)
